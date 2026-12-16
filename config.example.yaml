@@ -1,0 +1,26 @@
+# Шаблон блока провайдера cloud для C:\Users\<вы>\.minimax\config.yaml
+# Ключ сюда не вписывайте — добавите его в самом config.yaml.
+provider:
+  cloud:
+    name: cloud
+    kind: custom
+    enabled: true
+    api: openai-completions
+    options:
+      baseURL: http://127.0.0.1:8799/v1
+      authMode: api-key
+      apiKey: <ваш-ключ-api>
+    models:
+      GigaChat/GigaChat-4-708B-A41:
+        name: GigaChat/GigaChat-4-708B-A41
+        configuration_source: discovered
+        enabled: true
+        attachment: false
+        modalities:
+          input:
+            - text
+          output:
+            - text
+        limit:
+          context: 1000000
+          output: 64000
