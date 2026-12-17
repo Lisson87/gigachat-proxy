@@ -105,6 +105,25 @@ Get-NetTCPConnection -LocalPort 8799 -State Listen
 - В этом же каталоге доступны MiniMax-M3, GPT-6.1-sol, Claude Opus 5.5, Qwen 3.8, Gemini 3.8 Pro и др. —
   добавляются в `models:` по образцу.
 
+
+## Отказоустойчивость (локальная правка)
+
+Прокси `gigachat-proxy.mjs` в этой ветке — crash-hardened версия: обработчики ошибок на потоке ответа, `uncaughtException`/`unhandledRejection`, watchdog простоя потока (`GIGACHAT_IDLE_TIMEOUT`, по умолчанию 600000 мс) и корректный расчёт пути логов через `fileURLToPath` на Windows. Обрыв upstream роняет только один ответ (клиент получает 502), сам процесс не падает.
+
+`gigachat-proxy-supervisor.ps1` — цикл-супервизор: перезапускает прокси через 3 с после любого выхода (в т.ч. краша). Логи: `proxy-logs\proxy.log` (прокси), `stdout.log`/`stderr.log`, `supervisor.log`.
+
+Автозапуск (HKCU Run, `MCodeGigaChatProxy`) в этой установке указывает на супервизор:
+
+```powershell
+powershell.exe -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\Users\lisso\.minimax\tools\gigachat-proxy\gigachat-proxy-supervisor.ps1"
+```
+
+Откат к исходному файлу репозитория: `git checkout -- gigachat-proxy.mjs`; удалить супервизор и запись автозапуска:
+
+```powershell
+reg delete 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' /v MCodeGigaChatProxy /f
+```
+
 ## Откат
 
 Вернуть прямое подключение: в `config.yaml` заменить baseURL обратно на
